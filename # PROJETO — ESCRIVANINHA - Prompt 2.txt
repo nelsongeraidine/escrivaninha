@@ -1,0 +1,34 @@
+Agora faça uma revisão completa do produto como um UI/UX Designer Sênior.
+
+Abra a aplicação no navegador e avalie visualmente o resultado comparando-o com a referência fornecida.
+
+Não quero apenas verificar se as funcionalidades estão funcionando.
+
+Avalie especificamente:
+
+- proporção do livro na tela;
+- realismo da virada de página;
+- sombras;
+- profundidade;
+- tipografia;
+- espaçamento;
+- hierarquia visual;
+- contraste;
+- aparência do fundo;
+- controles;
+- responsividade;
+- experiência em tela cheia;
+- experiência mobile;
+- sensação de estar lendo um livro físico.
+
+Identifique tudo que esteja com aparência de protótipo, genérico ou pouco refinado.
+
+Depois faça as correções diretamente no código.
+
+Ao finalizar, teste novamente o fluxo completo:
+
+PDF → carregamento → abertura do livro → virar páginas → voltar páginas → zoom → fullscreen → retornar à biblioteca.
+
+Não considere a tarefa concluída apenas porque a aplicação funciona tecnicamente.
+
+Quero que ela também esteja visualmente refinada e tenha aparência de produto comercial.

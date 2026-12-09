@@ -1,0 +1,809 @@
+# PROJETO — ESCRIVANINHA
+## Leitor de PDF com experiência de livro físico
+
+Quero que você desenvolva um aplicativo web chamado **"Escrivaninha"**, cujo objetivo é permitir que o usuário selecione um arquivo PDF e faça sua leitura através de uma interface que simula, visual e funcionalmente, a experiência de ler um livro físico.
+
+Existe uma imagem de referência anexada a este projeto. 
+USE A IMAGEM ANEXADA COMO REFERÊNCIA VISUAL para compreender a identidade, atmosfera, hierarquia visual e conceito do produto.
+
+IMPORTANTE:
+- Não copie literalmente a imagem.
+- Não transforme a aplicação em uma simples réplica visual.
+- Preserve a ideia estética e conceitual.
+- O resultado deve parecer um produto real, refinado e profissional.
+- A experiência principal deve ser a leitura do PDF como se fosse um livro físico.
+
+---
+
+# 1. CONCEITO DO PRODUTO
+
+O conceito da aplicação é:
+
+"Uma escrivaninha digital onde o usuário guarda e lê seus livros."
+
+A tela inicial deve transmitir uma sensação de:
+- biblioteca particular;
+- leitura;
+- conhecimento;
+- livros físicos;
+- ambiente elegante;
+- aconchego;
+- sofisticação;
+- estética clássica, porém com tecnologia moderna.
+
+A referência visual apresenta uma estética escura, com madeira, tons marrons, dourado e aparência de biblioteca/escritório clássico.
+
+Quero manter essa essência.
+
+Nome do produto:
+
+**Escrivaninha**
+
+Subtítulo:
+
+**Sua biblioteca particular**
+
+---
+
+# 2. FLUXO PRINCIPAL DO USUÁRIO
+
+O fluxo principal deve ser extremamente simples:
+
+1. Usuário acessa a aplicação.
+2. Encontra uma área para selecionar ou arrastar um PDF.
+3. Seleciona um arquivo PDF.
+4. A aplicação carrega e processa o documento.
+5. O PDF é aberto em um modo de leitura semelhante a um livro físico.
+6. O usuário navega página por página.
+7. A mudança de página deve possuir uma animação de "virada de página".
+8. O usuário pode retornar para a biblioteca/tela inicial.
+
+O foco absoluto da aplicação é:
+
+**PDF → livro → leitura página por página.**
+
+---
+
+# 3. TELA INICIAL
+
+Criar uma landing page/aplicação inicial inspirada na referência.
+
+Estrutura visual aproximada:
+
+--------------------------------------------------
+                EscrivANINHA
+             Sua biblioteca particular
+
+        ┌───────────────────────────────┐
+        │                               │
+        │          [ LIVRO ]             │
+        │                               │
+        │       SEU PRÓXIMO LIVRO       │
+        │                               │
+        │  Escolha um PDF e comece      │
+        │       a leitura.              │
+        │                               │
+        │   Arraste o PDF até aqui      │
+        │            ou                 │
+        │         [ Abrir PDF ]         │
+        │                               │
+        └───────────────────────────────┘
+
+--------------------------------------------------
+
+A interface deve ser elegante e minimalista.
+
+Não quero uma interface genérica de SaaS.
+
+Evite:
+- excesso de cards;
+- gradientes modernos exagerados;
+- visual de dashboard;
+- excesso de ícones;
+- aparência de sistema administrativo.
+
+A aplicação deve parecer uma **biblioteca digital sofisticada**.
+
+---
+
+# 4. UPLOAD DO PDF
+
+Implementar duas formas de seleção:
+
+### Opção 1 — botão
+
+Botão:
+
+**Abrir PDF**
+
+Ao clicar, abrir o seletor de arquivos do sistema.
+
+Aceitar:
+
+`.pdf`
+
+### Opção 2 — Drag & Drop
+
+Permitir que o usuário arraste um PDF para a área indicada.
+
+Durante o drag:
+
+- destacar visualmente a área;
+- apresentar feedback de que o arquivo pode ser solto;
+- manter a estética da aplicação.
+
+Após o arquivo ser selecionado:
+
+- validar se realmente é PDF;
+- iniciar carregamento;
+- mostrar estado de loading elegante;
+- processar o documento.
+
+---
+
+# 5. MOTOR DE PDF
+
+Utilize uma biblioteca robusta para renderização de PDF no navegador.
+
+Preferencialmente:
+
+**PDF.js**
+
+A aplicação deve:
+
+- carregar o PDF;
+- identificar número total de páginas;
+- renderizar cada página;
+- preservar qualidade visual;
+- funcionar com PDFs grandes;
+- evitar carregar desnecessariamente todas as páginas simultaneamente quando isso prejudicar performance.
+
+Analise a melhor estratégia entre:
+- renderização sob demanda;
+- pré-carregamento das páginas próximas;
+- cache das páginas já renderizadas.
+
+O objetivo é manter a navegação fluida.
+
+---
+
+# 6. MODO LIVRO
+
+ESTE É O PRINCIPAL RECURSO DO PROJETO.
+
+Depois que o PDF for carregado, não quero apresentar simplesmente o canvas do PDF ocupando a tela.
+
+Quero transformar a experiência em um **livro digital**.
+
+Visualmente deve existir:
+
+- capa/página;
+- páginas brancas ou levemente envelhecidas;
+- sombra entre páginas;
+- profundidade;
+- bordas sutis;
+- sensação de papel;
+- animação de virar página;
+- iluminação/sombra durante a transição.
+
+Quando o usuário avançar:
+
+**a página deve virar como uma página física.**
+
+Quando retornar:
+
+**a página deve virar no sentido contrário.**
+
+A animação precisa ser convincente, mas não exagerada.
+
+Evitar efeitos que pareçam:
+- apresentação de PowerPoint;
+- carrossel;
+- slider;
+- animação infantil.
+
+A sensação desejada é:
+
+> "Estou segurando um livro e virando suas páginas."
+
+---
+
+# 7. BIBLIOTECA DE PAGE FLIP
+
+Avalie tecnicamente uma biblioteca especializada em page flip, como:
+
+- StPageFlip / page-flip;
+- ou outra biblioteca equivalente e mantida.
+
+Escolha a solução mais adequada ao projeto atual.
+
+Critérios:
+
+1. boa performance;
+2. animação realista;
+3. suporte a desktop;
+4. suporte a mobile;
+5. integração com páginas renderizadas pelo PDF.js;
+6. possibilidade de controlar programaticamente a página;
+7. boa experiência com documentos longos.
+
+Não adicione uma dependência apenas por adicionar.
+
+Se for possível obter uma experiência melhor com uma implementação própria usando CSS 3D, considere essa alternativa.
+
+---
+
+# 8. LEITOR
+
+Quando o livro estiver aberto, criar uma interface extremamente limpa.
+
+No desktop:
+
+- livro centralizado;
+- fundo escuro;
+- páginas com proporção adequada;
+- sombra ao redor;
+- espaço visual suficiente ao redor do livro.
+
+Exemplo conceitual:
+
+             ← página → | ← página →
+
+          ┌─────────────┬─────────────┐
+          │             │             │
+          │             │             │
+          │   página    │   página    │
+          │             │             │
+          │             │             │
+          └─────────────┴─────────────┘
+
+O usuário deve conseguir avançar e voltar.
+
+---
+
+# 9. CONTROLES DE NAVEGAÇÃO
+
+Adicionar controles discretos.
+
+Funcionalidades mínimas:
+
+- página anterior;
+- próxima página;
+- indicador de página atual;
+- número total de páginas;
+- ir para determinada página;
+- voltar para biblioteca;
+- tela cheia;
+- zoom.
+
+Exemplo:
+
+`Página 14 / 286`
+
+Os controles não devem competir visualmente com o livro.
+
+Eles devem aparecer de forma discreta, preferencialmente na parte inferior.
+
+---
+
+# 10. INTERAÇÕES
+
+Implementar:
+
+### Mouse
+
+- clique no lado direito → próxima página;
+- clique no lado esquerdo → página anterior;
+- controles de navegação;
+- opcionalmente permitir arrastar a página.
+
+### Teclado
+
+Setas:
+
+`←` página anterior  
+`→` próxima página
+
+Também considerar:
+
+`PageUp`
+`PageDown`
+
+`Home` → primeira página
+
+`End` → última página
+
+`Esc` → sair da tela cheia, quando aplicável.
+
+### Touch
+
+No mobile:
+
+- swipe para esquerda → próxima página;
+- swipe para direita → página anterior.
+
+---
+
+# 11. ZOOM
+
+Implementar zoom sem destruir a experiência de leitura.
+
+Controles:
+
+`−   100%   +`
+
+Permitir níveis razoáveis de zoom.
+
+O zoom deve preservar:
+- nitidez;
+- centralização;
+- usabilidade.
+
+Evitar zoom infinito.
+
+---
+
+# 12. TELA CHEIA
+
+Adicionar modo fullscreen.
+
+Ao entrar em fullscreen:
+
+- esconder elementos desnecessários;
+- deixar o livro como elemento principal;
+- manter controles acessíveis;
+- permitir saída com ESC.
+
+A experiência em fullscreen deve parecer um verdadeiro leitor de livros digitais.
+
+---
+
+# 13. RESPONSIVIDADE
+
+A aplicação precisa funcionar muito bem em:
+
+- desktop;
+- notebook;
+- tablet;
+- smartphone.
+
+No desktop:
+
+preferir duas páginas lado a lado quando houver espaço suficiente.
+
+No mobile:
+
+mostrar uma página por vez.
+
+Exemplo:
+
+DESKTOP:
+
+┌────────────┬────────────┐
+│ página 10  │ página 11  │
+└────────────┴────────────┘
+
+MOBILE:
+
+┌──────────────┐
+│              │
+│   página 10  │
+│              │
+└──────────────┘
+
+---
+
+# 14. IDENTIDADE VISUAL
+
+Use a imagem anexada como referência.
+
+Paleta conceitual:
+
+- marrom escuro;
+- madeira;
+- preto amarronzado;
+- dourado discreto;
+- creme;
+- branco envelhecido;
+- vermelho/bordô apenas como detalhe.
+
+A interface deve ter aparência:
+
+**clássica + elegante + tecnológica + acolhedora.**
+
+Tipografia:
+
+Para títulos, considerar uma serif elegante.
+
+Para textos funcionais, utilizar uma fonte altamente legível.
+
+Não exagerar em fontes decorativas.
+
+---
+
+# 15. FUNDO
+
+A tela inicial deve possuir um fundo inspirado em:
+
+- madeira escura;
+- escritório antigo;
+- biblioteca;
+- escrivaninha clássica.
+
+Porém, faça isso de maneira performática.
+
+Não utilizar uma imagem enorme como background se CSS ou uma textura leve puder produzir resultado semelhante.
+
+Se utilizar imagem, otimizar o asset.
+
+---
+
+# 16. EXPERIÊNCIA DE LEITURA
+
+Durante a leitura, o PDF deve ser o protagonista.
+
+Não quero:
+
+- menus enormes;
+- barras ocupando grande parte da tela;
+- excesso de informações;
+- pop-ups desnecessários.
+
+Quero uma experiência contemplativa.
+
+O usuário deve esquecer que está lendo um PDF e sentir que está lendo um livro.
+
+---
+
+# 17. ESTADOS DA APLICAÇÃO
+
+Implemente claramente os seguintes estados:
+
+### Estado 1
+Biblioteca vazia.
+
+Mensagem:
+
+**Sua biblioteca particular**
+
+**Escolha um PDF e comece a leitura.**
+
+### Estado 2
+Arquivo sendo carregado.
+
+Mostrar:
+
+**Preparando seu livro...**
+
+com uma animação elegante.
+
+### Estado 3
+PDF aberto.
+
+Mostrar o livro.
+
+### Estado 4
+Erro.
+
+Exemplos:
+
+- arquivo inválido;
+- PDF corrompido;
+- erro de leitura;
+- arquivo muito grande;
+- problema de renderização.
+
+As mensagens devem ser amigáveis e compreensíveis.
+
+Não exibir mensagens técnicas para o usuário final.
+
+---
+
+# 18. PERSISTÊNCIA
+
+Sempre que tecnicamente possível, manter no navegador:
+
+- último PDF utilizado;
+- página atual;
+- preferência de zoom;
+- modo de leitura.
+
+Utilizar `localStorage` ou IndexedDB conforme o tamanho e necessidade dos dados.
+
+IMPORTANTE:
+
+Não enviar o PDF para servidor sem necessidade.
+
+A primeira versão deve priorizar processamento local no navegador.
+
+Privacidade:
+
+**O documento deve permanecer no dispositivo do usuário.**
+
+---
+
+# 19. PERFORMANCE
+
+Esse ponto é muito importante.
+
+PDFs podem possuir centenas ou milhares de páginas.
+
+Portanto:
+
+- não renderizar todas as páginas de uma vez;
+- evitar consumo excessivo de memória;
+- carregar páginas conforme necessário;
+- liberar recursos quando possível;
+- pré-carregar somente páginas próximas da atual;
+- evitar travamentos durante a virada;
+- evitar re-renderizações desnecessárias.
+
+A experiência deve continuar fluida mesmo em documentos grandes.
+
+---
+
+# 20. ARQUITETURA
+
+Antes de começar a implementar:
+
+1. Analise o projeto existente.
+2. Identifique a stack utilizada.
+3. Identifique a estrutura de pastas.
+4. Identifique componentes existentes que possam ser reutilizados.
+5. Não destrua funcionalidades existentes.
+6. Não substitua a arquitetura atual sem necessidade.
+
+Caso o projeto esteja vazio, escolha uma stack moderna e simples.
+
+Preferência:
+
+- React;
+- TypeScript;
+- Vite;
+- PDF.js;
+- biblioteca especializada de page flip ou implementação CSS 3D;
+- CSS moderno.
+
+Evite adicionar frameworks desnecessários.
+
+---
+
+# 21. COMPONENTIZAÇÃO
+
+Estruture o projeto de maneira organizada.
+
+Sugestão:
+
+`App`
+- `LibraryView`
+- `PdfUploader`
+- `PdfReader`
+- `BookViewer`
+- `Page`
+- `ReaderControls`
+- `PageNavigation`
+- `ZoomControls`
+- `FullscreenButton`
+- `LoadingState`
+- `ErrorState`
+
+Organize também serviços/hooks relacionados a:
+
+- PDF loading;
+- PDF rendering;
+- page navigation;
+- persistência;
+- fullscreen;
+- zoom.
+
+Não criar um único arquivo gigante com toda a aplicação.
+
+---
+
+# 22. ACESSIBILIDADE
+
+Mesmo sendo uma experiência visual, implemente boas práticas:
+
+- botões com labels;
+- navegação por teclado;
+- foco visível;
+- contraste adequado;
+- aria-labels quando necessário;
+- mensagens de erro acessíveis.
+
+---
+
+# 23. MICROINTERAÇÕES
+
+Adicionar microinterações discretas:
+
+- hover nos botões;
+- transições suaves;
+- feedback ao selecionar arquivo;
+- loading elegante;
+- controles aparecendo/desaparecendo de forma natural.
+
+Evitar animações excessivas.
+
+A interface deve transmitir maturidade.
+
+---
+
+# 24. DETALHES IMPORTANTES DO LIVRO
+
+O livro deve possuir detalhes visuais como:
+
+- sombra nas páginas;
+- sombra central;
+- leve curvatura visual;
+- profundidade;
+- separação entre páginas;
+- sensação de papel.
+
+Se a biblioteca utilizada permitir:
+
+- animação de page curl;
+- perspectiva 3D;
+- iluminação dinâmica durante a virada.
+
+Utilize essas possibilidades com moderação.
+
+O objetivo é realismo.
+
+---
+
+# 25. CAPA / PRIMEIRA PÁGINA
+
+Quando o PDF for aberto, considerar a primeira página como a capa ou primeira página do livro.
+
+Se possível, fazer a abertura inicial ter uma pequena animação de apresentação.
+
+Porém:
+
+NÃO atrasar a leitura.
+
+O usuário deve conseguir começar a ler rapidamente.
+
+---
+
+# 26. ARQUITETURA DE NAVEGAÇÃO
+
+O leitor deve possuir uma forma clara de voltar para a biblioteca.
+
+Por exemplo:
+
+`← Biblioteca`
+
+Esse controle deve ficar discreto no canto superior.
+
+Ao retornar, preservar:
+
+- arquivo;
+- página;
+- estado da leitura.
+
+---
+
+# 27. QUALIDADE VISUAL
+
+Quero que você trate este projeto como se estivesse desenvolvendo um produto comercial real.
+
+Não entregue uma interface "funcional porém genérica".
+
+Observe a referência anexada e pense em:
+
+- hierarquia;
+- espaçamento;
+- proporções;
+- textura;
+- tipografia;
+- sombras;
+- profundidade;
+- contraste;
+- equilíbrio visual.
+
+O resultado precisa parecer intencional.
+
+---
+
+# 28. REGRAS IMPORTANTES PARA A IMPLEMENTAÇÃO
+
+Antes de codificar:
+
+1. Analise a aplicação existente.
+2. Analise a imagem de referência.
+3. Defina a arquitetura.
+4. Escolha as bibliotecas necessárias.
+5. Implemente o MVP completo.
+6. Execute o projeto.
+7. Teste o fluxo de upload.
+8. Teste PDFs de diferentes tamanhos.
+9. Teste navegação.
+10. Teste page flip.
+11. Teste teclado.
+12. Teste responsividade.
+13. Corrija erros.
+14. Faça uma revisão visual final.
+
+Não pare apenas porque o código compilou.
+
+VALIDAR A EXPERIÊNCIA REAL NO NAVEGADOR.
+
+---
+
+# 29. CRITÉRIOS DE ACEITAÇÃO
+
+Considerarei o projeto concluído somente se:
+
+[ ] Consigo abrir a aplicação.
+
+[ ] Consigo arrastar um PDF para a interface.
+
+[ ] Consigo selecionar um PDF pelo botão.
+
+[ ] O PDF é processado localmente.
+
+[ ] O documento aparece como um livro.
+
+[ ] Consigo visualizar as páginas.
+
+[ ] Consigo virar a página para frente.
+
+[ ] Consigo voltar a página.
+
+[ ] A animação parece uma página física sendo virada.
+
+[ ] Consigo navegar usando teclado.
+
+[ ] Consigo navegar usando mouse.
+
+[ ] Consigo navegar usando touch no mobile.
+
+[ ] Consigo visualizar página atual / total.
+
+[ ] Consigo ir diretamente para uma página.
+
+[ ] Consigo utilizar zoom.
+
+[ ] Consigo utilizar fullscreen.
+
+[ ] Consigo voltar para a biblioteca.
+
+[ ] A aplicação funciona com PDFs grandes.
+
+[ ] A interface é responsiva.
+
+[ ] O visual segue a identidade da referência.
+
+[ ] Não existem erros no console.
+
+[ ] Não existem elementos quebrados.
+
+[ ] O layout não parece um visualizador de PDF convencional.
+
+[ ] A experiência final realmente transmite a sensação de "ler um livro".
+
+---
+
+# 30. PRINCÍPIO CENTRAL DO PROJETO
+
+Sempre que houver uma decisão de UX/UI, faça esta pergunta:
+
+> "Isso faz o usuário sentir que está lendo um livro ou que está usando um visualizador de PDF?"
+
+Se a resposta for "visualizador de PDF", repense a solução.
+
+O objetivo deste projeto não é simplesmente visualizar PDFs.
+
+O objetivo é criar:
+
+**uma experiência digital de leitura de livros.**
+
+Nome do produto:
+
+# ESCRIVANINHA
+### Sua biblioteca particular
+
+Comece agora.
+
+Primeiro analise o projeto e a referência visual, depois implemente a solução completa.
