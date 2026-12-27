@@ -21,7 +21,7 @@ export type AppAction =
   | { type: 'open-success'; book: OpenBook }
   | { type: 'open-failure'; message: string; book?: OpenBook }
   | { type: 'resume' }
-  | { type: 'back-to-library' }
+  | { type: 'back-to-library'; page: number; zoom: number }
   | { type: 'dismiss-error' };
 
 export const initialState: AppState = { status: 'library' };
@@ -41,7 +41,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'resume':
       return state.status === 'library' && state.book ? { status: 'reading', book: state.book } : state;
     case 'back-to-library':
-      return state.status === 'reading' ? { status: 'library', book: state.book } : state;
+      // O leitor é desmontado na biblioteca; a posição atual viaja no livro para
+      // o `resume` remontá-lo onde o usuário parou, e não onde o arquivo abriu.
+      return state.status === 'reading'
+        ? { status: 'library', book: { ...state.book, initialPage: action.page, initialZoom: action.zoom } }
+        : state;
     case 'dismiss-error':
       return state.status === 'error' ? { status: 'library', book: state.book } : state;
   }

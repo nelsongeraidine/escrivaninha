@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Data de Atualização: 18-09-2026_Versão 0.19
+Data de Atualização: 27-12-2026_Versão 0.20
 
 ## Visão geral
 
@@ -16,8 +16,9 @@ Stack: Vite 8 + React 19 + TypeScript strict, `pdfjs-dist` 6 (worker via `?url`,
 
 - `src/app/`: App e máquina de estados.
 - `src/library/`: tela inicial, dropzone, card "Continuar lendo".
-- `src/reader/`: ReaderView, Book/Sheet/Page, controles, loading e erro, `SearchPanel.tsx` (busca no livro aberto). `Sheet.tsx` roda a virada em CSS 3D: `@keyframes` em `src/styles/book.css`, com `animationend` e fallback de 900 ms.
-- `src/pdf/`: carga do documento, fila de render (concorrência 2, cancelável), cache LRU de `ImageBitmap` (24 entradas / ~100 MB), prefetch ±4 páginas. `usePageTextLayer.ts` injeta a `TextLayer` do pdf.js sobre o canvas (texto selecionável, Ctrl+F, leitura por tecnologia assistiva); reconstrói do zero a cada troca de página/zoom, sem cache. `useBookSearch.ts` indexa o texto do livro inteiro sob demanda (só na primeira busca) para achar páginas fora da tela; índice em memória, não persiste.
+- `src/reader/`: ReaderView, Book/Sheet/Page, controles, loading e erro, `SearchPanel.tsx` (busca no livro aberto), `usePageClick.ts` (separa virar página de selecionar texto). `Sheet.tsx` roda a virada em CSS 3D: `@keyframes` em `src/styles/book.css`, com `animationend` e fallback de 900 ms.
+- `src/pdf/`: carga do documento, fila de render (concorrência 2, cancelável), cache LRU de `ImageBitmap` (24 entradas / ~100 MB), prefetch ±4 páginas. `pageFit.ts` encaixa cada página no papel (tamanho da página 1), e é usado tanto na rasterização quanto na camada de texto. `usePageTextLayer.ts` injeta a `TextLayer` do pdf.js sobre o canvas (texto selecionável, Ctrl+F, leitura por tecnologia assistiva); reconstrói do zero a cada troca de página/zoom, sem cache. `useBookSearch.ts` indexa o texto do livro inteiro sob demanda (só na primeira busca) para achar páginas fora da tela; índice em memória, não persiste.
+- `vite.config.ts`: o plugin `pdfjsAssets` serve `wasm`, `cmaps`, `standard_fonts` e `iccs` do pdfjs-dist em `/pdfjs/` (dev e build); sem eles, imagens JPEG 2000 somem.
 - `src/book/`: `spreadLayout.ts` (funções puras página↔sheet↔spread: spread 0 = capa sozinha; spread k = (2k, 2k+1); sheet k = frente 2k+1 / verso 2k+2), `useBookNavigation.ts` (estado do flip e fila de viradas), `zoomLevels.ts`.
 - `src/persistence/`: IndexedDB (`escrivaninha/books`, arquivo (ArrayBuffer, reconstruído como Blob) até 150 MB) e localStorage (página, zoom).
 - `src/shared/`: fullscreen, teclado, swipe, media query, mapeamento de erros.
@@ -57,7 +58,7 @@ npm run preview      # serve o build
 npm test             # Vitest (todos)
 npx vitest run src/book/spreadLayout.test.ts   # um arquivo
 npm run lint         # oxlint + tsc -b --noEmit
-node scripts/make-fixtures.mjs   # gera PDFs de teste (3, 50, 800 páginas) em fixtures/
+node scripts/make-fixtures.mjs   # gera PDFs de teste (3, 50, 800 páginas e formatos mistos) em fixtures/
 ```
 
 Usuário final: duplo clique em `Abrir Escrivaninha.bat`.

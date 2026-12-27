@@ -19,10 +19,13 @@ describe('appReducer', () => {
     expect(s.status).toBe('library');
   });
   it('voltar para biblioteca mantém o livro e resume retoma', () => {
-    let s = appReducer({ status: 'reading', book }, { type: 'back-to-library' });
-    expect(s).toEqual({ status: 'library', book });
+    let s = appReducer({ status: 'reading', book }, { type: 'back-to-library', page: 12, zoom: 150 });
+    // A posição atual precisa voltar para o livro: sem isso o leitor remontava
+    // na página em que o arquivo foi aberto e gravava essa por cima da atual.
+    const resumed = { ...book, initialPage: 12, initialZoom: 150 };
+    expect(s).toEqual({ status: 'library', book: resumed });
     s = appReducer(s, { type: 'resume' });
-    expect(s).toEqual({ status: 'reading', book });
+    expect(s).toEqual({ status: 'reading', book: resumed });
   });
   it('falha ao abrir novo arquivo preserva o livro passado na ação', () => {
     let s = appReducer({ status: 'loading', name: 'b', progress: 0 }, { type: 'open-failure', message: 'msg', book });

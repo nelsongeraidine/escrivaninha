@@ -20,7 +20,11 @@ function makePdf(pageCount) {
   if (realPagesId !== pagesId) throw new Error('cálculo do id de /Pages divergiu');
   const catalogId = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
 
-  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+  return serialize(objects, catalogId);
+}
+
+function serialize(objects, catalogId) {
+  let out = '%PDF-1.5\n%\xE2\xE3\xCF\xD3\n';
   const offsets = [];
   objects.forEach((body, i) => {
     offsets.push(Buffer.byteLength(out, 'latin1'));
@@ -33,8 +37,40 @@ function makePdf(pageCount) {
   return Buffer.from(out, 'latin1');
 }
 
+// Círculo azul em quadrado vermelho, 64x64, em JPEG 2000: formato comum em livros
+// escaneados. Embutido porque nenhuma dependência do projeto codifica JPX.
+const JPX = Buffer.from('AAAADGpQICANCocKAAAAFGZ0eXBqcDIgAAAAAGpwMiAAAAAtanAyaAAAABZpaGRyAAAAQAAAAEAAAwcHAAAAAAAPY29scgEAAAAAABAAAAPDanAyY/9P/1EALwAAAAAAQAAAAEAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAwcBAQcBAQcBAf9SAAwAAAABAAUEBAAB/1wAE0BASEhQSEhQSEhQSEhQSEhQ/2QAJQABQ3JlYXRlZCBieSBPcGVuSlBFRyB2ZXJzaW9uIDIuNS40/5AACgAAAAADPAAB/5PfeCgP72jHls+wEAiFn1PPsBQIZh2XR8fYCx9gLD6QgAxIzFJSDhR5nksKoEDagMfYCx9gLD4wgAtGyVKWDRXrOwMLySCJz6R8+kfHzCwgyA3SOH724xv+uamx4j4ZwoR9QttXHSHGyJtlazMksIbYrOf4KsGBvIDPoHT6B0fGKCAcC9I4fvj3a2CJHb9aGn8JjXwSwEteXvJr7WokWoX0kwfQjt6fz5TM+Y1D4Fhf27Y/yeW4zIfINpj/czCqBL6466s/O4swUjVX14mKjqEQATPVxwfYWX2ZvuNdPz6hnJQYzwvu6vod26CXNnzXyesSq5J/NzPYgM+Y3PmNw+BYXy+0P8nluMyHyDaY/3MwiWvu4+eO17rN6LHFUvB1F98ivdx16CnTqV5x3qZFFXXxRg7hY8J4GXsN7ur6HduglzZ818nrEquSfzcz2MeejzsfC4BroXNzl03+PsdIKi7pgsYuOySFfnrHG98bxbGybbgtvv3Qoo9mp6vnAF6qeT+Psl/migPeL5AnsrQNkCQTxRtRvJdLDcAgXnWNxibj4JguHRR/3L8DpBmAx1iPgoI+FwBsScG5y6b/D7HRcZDwxCdlXTEe3v17r6MtEvvQoo9mp6u6qpie0k1+KNkMQgRo70W/vGzinpxPgiTNPqzXm6lc8b9Q8IMWJlpCGHXz8D6/xZQ3xCnHa+O2MfBXAJbJV1Exyu4E9wDstFQIh86taHSs2HDy6M6qXikMK0nllmQiGWPzBFs9Na/o84UiXGrk7j42uiTs9EK/0ny3N8N8pSozH0mo3hfRZijMFtMzSwmSs88J5PvvLcERHlimv5W4desn8k3/UE8ymhI7Au3wKWbzN4vS8000SKxopaqDPjTo9cCdCwQyz0X285eAx2vjthHqoJaeVtExyu4E9wDstFQIh86taHSs2HDy6M6qXikNnFwRAf41YK4Pt9buUjHH/sDYXSf69pQORc2Ku9AHaZAfeIYshhKQRVU38k/cYJXg0lYEpwDi9lM4u1bjYRegPH5ilBmPXTCYsPwVfruIKGqItiQxuW11PdPO2Mh9JfGFcg7b2+K+lXmPnEng/9k=', 'base64');
+
+// Páginas de formatos diferentes, todas com a mesma imagem: se o círculo virar
+// elipse, houve deformação; se sumir, faltou o decodificador.
+function makeMixedPdf() {
+  const pages = [
+    { box: [595, 842], label: 'Retrato' },
+    { box: [842, 595], label: 'Paisagem' },
+    { box: [595, 842], label: 'Girada 90', rotate: 90 },
+    { box: [298, 420], label: 'Pequena' },
+    { box: [595, 842], label: 'Final' },
+  ];
+  const objects = [
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    `<< /Type /XObject /Subtype /Image /Width 64 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /JPXDecode /Length ${JPX.length} >>\nstream\n${JPX.toString('latin1')}\nendstream`,
+  ];
+  const pagesId = objects.length + pages.length * 2 + 1;
+  const kids = pages.map(({ box, label, rotate = 0 }) => {
+    const text = `q 150 0 0 150 60 100 cm /I Do Q BT /F1 24 Tf 60 ${box[1] - 80} Td (${label}) Tj ET`;
+    objects.push(`<< /Length ${text.length} >>\nstream\n${text}\nendstream`);
+    objects.push(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${box.join(' ')}] /Rotate ${rotate} /Resources << /Font << /F1 1 0 R >> /XObject << /I 2 0 R >> >> /Contents ${objects.length} 0 R >>`);
+    return `${objects.length} 0 R`;
+  });
+  objects.push(`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`);
+  objects.push(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  return serialize(objects, objects.length);
+}
+
 mkdirSync('fixtures', { recursive: true });
 for (const n of [3, 50, 800]) {
   writeFileSync(`fixtures/livro-${n}.pdf`, makePdf(n));
   console.log(`fixtures/livro-${n}.pdf`);
 }
+writeFileSync('fixtures/livro-misto.pdf', makeMixedPdf());
+console.log('fixtures/livro-misto.pdf');

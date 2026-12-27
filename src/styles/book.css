@@ -74,7 +74,9 @@
     repeating-linear-gradient(0deg, rgba(120, 90, 50, 0.02) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(120, 90, 50, 0.014) 0 1px, transparent 1px 4px);
 }
-.page__canvas { display: block; }
+/* `contain`: pagina de formato diferente do papel aparece inteira, sem esticar. O branco preenche a sobra para o overlay em multiply dar
+   nela o mesmo tom de papel da pagina, sem faixas mais escuras. */
+.page__canvas { display: block; object-fit: contain; background: #fff; }
 
 /* Overlay marfim em multiply: o branco do PDF vira o tom do verso e o texto
    preto continua preto, unificando os dois lados do livro. O inset escurece
@@ -114,11 +116,18 @@
   -webkit-text-size-adjust: none; text-size-adjust: none;
   transform-origin: 0 0;
   --user-unit: 1;
+  /* O pdf.js arredonda a largura da camada por estes passos; sem eles a conta e
+     invalida e a camada ocupa o papel todo, desalinhada em pagina mista. */
+  --scale-round-x: 1px; --scale-round-y: 1px;
   --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
   --min-font-size: 1;
   --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
   --min-font-size-inv: calc(1 / var(--min-font-size));
 }
+/* Paginas com /Rotate: as posicoes do texto vem no sistema nao girado. */
+.page__text[data-main-rotation='90'] { transform: rotate(90deg) translateY(-100%); }
+.page__text[data-main-rotation='180'] { transform: rotate(180deg) translate(-100%, -100%); }
+.page__text[data-main-rotation='270'] { transform: rotate(270deg) translateX(-100%); }
 .page__text :is(span, br) {
   color: transparent;
   position: absolute;

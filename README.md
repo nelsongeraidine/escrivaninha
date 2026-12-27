@@ -2,7 +2,7 @@
 
 **Sua biblioteca particular.** Um leitor de PDF que apresenta o documento como um livro físico: páginas lado a lado, virada de página animada, navegação por mouse, teclado e toque. Tudo roda no navegador; o arquivo nunca sai do seu dispositivo.
 
-Versão 0.11 (02-09-2026).
+Versão 0.20 (27-12-2026).
 
 ## Como usar (sem saber programar)
 
@@ -38,9 +38,9 @@ Stack: Vite 8, React 19, TypeScript strict, [pdf.js](https://mozilla.github.io/p
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # produção em dist/
-npm test           # Vitest (74 testes)
+npm test           # Vitest (95 testes)
 npm run lint       # oxlint + tsc
-node scripts/make-fixtures.mjs   # PDFs de teste (3, 50 e 800 páginas) em fixtures/
+node scripts/make-fixtures.mjs   # PDFs de teste (3, 50 e 800 páginas, e formatos mistos) em fixtures/
 ```
 
 Estrutura resumida:
@@ -61,7 +61,7 @@ Deploy: site estático; funciona em Vercel, Netlify ou GitHub Pages com `npm run
 
 Nenhum dado sai do navegador. Não há servidor, conta, telemetria ou upload. O PDF fica no IndexedDB do seu navegador só para o card "Continuar lendo"; limpar os dados do site apaga tudo.
 
-## Limitações conhecidas (v0.11)
+## Limitações conhecidas (v0.20)
 
 - PDFs protegidos por senha ainda não abrem.
 - Um livro por vez na biblioteca (vários livros e marcadores são evoluções previstas).

@@ -15,7 +15,7 @@ import { Book, type PageMetrics } from './Book';
 import { ReaderControls } from './ReaderControls';
 import { SearchPanel } from './SearchPanel';
 
-interface Props { book: OpenBook; onBack: () => void }
+interface Props { book: OpenBook; onBack: (position: { page: number; zoom: number }) => void }
 
 // Seta em SVG (traçado), consistente com o conjunto de ícones da barra de
 // controles: antes era um glifo "←" de texto, com peso visual diferente.
@@ -126,6 +126,13 @@ function ReaderInner({ book, onBack }: Props) {
     return () => window.clearTimeout(t);
   }, [book.name, book.size, nav.currentPage, zoom]);
 
+  // Grava antes de sair: o debounce acima é cancelado no unmount e perderia uma
+  // virada feita há menos de 300 ms. `displayPage` já conta a virada em curso.
+  const goBack = () => {
+    saveReadingState({ name: book.name, size: book.size, page: displayPage, zoom });
+    onBack({ page: displayPage, zoom });
+  };
+
   return (
     <div className="reader wood--desk" ref={rootRef} tabIndex={-1} onMouseMove={poke} onTouchStart={poke} onFocusCapture={poke} data-fullscreen={fullscreen}>
       {/* `onFocusCapture={poke}` revela a barra e o botão quando o foco chega via
@@ -133,7 +140,7 @@ function ReaderInner({ book, onBack }: Props) {
           (`data-visible='false'` só zera opacity/pointer-events). O `onFocus`/
           `onBlur` no botão usa o mesmo `hold` dos controles para não sumir
           enquanto ele tem o foco do teclado. */}
-      <button type="button" className="reader__back" data-visible={visible} onClick={onBack}
+      <button type="button" className="reader__back" data-visible={visible} onClick={goBack}
         onFocus={() => hold(true)} onBlur={() => hold(false)}><ChevronLeft /> Biblioteca</button>
       {/* Nome do livro: some/aparece junto com o resto do chrome. Sem isso a
           moldura de "biblioteca particular" evapora assim que o livro abre. */}

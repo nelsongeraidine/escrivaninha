@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 import { TextLayer } from 'pdfjs-dist';
 import { useDocument } from './RendererContext';
+import { fitPage } from './pageFit';
 
 /**
  * Injeta o texto selecionável/pesquisável da página sobre o canvas, via a
@@ -16,7 +17,8 @@ import { useDocument } from './RendererContext';
 export function usePageTextLayer(
   container: RefObject<HTMLDivElement | null>,
   page: number | undefined,
-  cssScale: number,
+  paperWidth: number,
+  paperHeight: number,
 ): void {
   const doc = useDocument();
 
@@ -24,7 +26,7 @@ export function usePageTextLayer(
     const el = container.current;
     if (!el) return;
     el.replaceChildren();
-    if (!page || !cssScale) return;
+    if (!page || !paperWidth || !paperHeight) return;
 
     let cancelled = false;
     let layer: TextLayer | null = null;
@@ -32,10 +34,15 @@ export function usePageTextLayer(
     void (async () => {
       const pdfPage = await doc.getPage(page);
       if (cancelled) return;
-      const viewport = pdfPage.getViewport({ scale: cssScale });
+      // Mesmo encaixe usado na rasterização, para o texto cair sobre a imagem
+      // também nas páginas de formato diferente do papel do livro.
+      const fit = fitPage(pdfPage.getViewport({ scale: 1 }), { width: paperWidth, height: paperHeight });
+      const viewport = pdfPage.getViewport({ scale: fit.scale });
       const textContent = await pdfPage.getTextContent();
       if (cancelled) return;
-      el.style.setProperty('--scale-factor', String(cssScale));
+      el.style.setProperty('--scale-factor', String(fit.scale));
+      el.style.left = `${fit.left}px`;
+      el.style.top = `${fit.top}px`;
       layer = new TextLayer({ textContentSource: textContent, container: el, viewport });
       await layer.render();
     })().catch((e: unknown) => {
@@ -48,5 +55,5 @@ export function usePageTextLayer(
       layer?.cancel();
       el.replaceChildren();
     };
-  }, [container, doc, page, cssScale]);
+  }, [container, doc, page, paperWidth, paperHeight]);
 }

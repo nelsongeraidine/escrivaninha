@@ -1,5 +1,6 @@
 import type { LoadedDocument } from './pdfDocument';
 import { BitmapCache } from './bitmapCache';
+import { fitPage } from './pageFit';
 
 export type Priority = 'visible' | 'prefetch';
 
@@ -121,7 +122,10 @@ export function createPdfBackend(loaded: LoadedDocument): RenderBackend {
   return {
     async render(pageNumber, scale, signal) {
       const page = await loaded.doc.getPage(pageNumber);
-      const viewport = page.getViewport({ scale });
+      // `scale` é a do papel (página 1); cada página se encaixa nele. Renderizar
+      // já no tamanho encaixado mantém nítida uma página menor que o papel.
+      const paper = { width: loaded.pageSize.width * scale, height: loaded.pageSize.height * scale };
+      const viewport = page.getViewport({ scale: fitPage(page.getViewport({ scale: 1 }), paper).scale });
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);

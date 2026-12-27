@@ -2,9 +2,9 @@
 
 Pré: `node scripts/make-fixtures.mjs`, `npm run dev`, Playwright MCP apontado em http://localhost:5173.
 
-Fixtures: o script grava em `fixtures/livro-{3,50,800}.pdf` (uso humano). Para o Playwright MCP,
+Fixtures: o script grava em `fixtures/livro-{3,50,800,misto}.pdf` (uso humano). Para o Playwright MCP,
 que só aceita upload de caminhos dentro do projeto, as mesmas fixtures ficam também em
-`.playwright-mcp/livro-{3,50,800}.pdf`. As duas pastas são ignoradas pelo Git.
+`.playwright-mcp/livro-{3,50,800,misto}.pdf`. As duas pastas são ignoradas pelo Git.
 
 Viewports: 1440x900 (spread), 1024x768 (spread), 390x844 (single).
 
@@ -16,9 +16,12 @@ Viewports: 1440x900 (spread), 1024x768 (spread), 390x844 (single).
 6. Salto: clicar indicador, digitar 27, Enter -> spread com 26/27. Esc cancela.
 7. Zoom: + até 200 % e - até 50 %; página nítida; controles não saem do lugar.
 8. Tela cheia: entra, controles somem após 2,5 s, voltam ao mover; Esc sai.
-9. Voltar à biblioteca: card "Continuar lendo livro-50.pdf, página N"; clicar retoma.
+9. Voltar à biblioteca: card "Continuar lendo livro-50.pdf, página N"; clicar retoma na página N e no mesmo zoom.
 10. Recarregar a aba: card continua (IndexedDB); retomar funciona.
 11. `livro-800.pdf`: abrir, End, Home, saltar para 400; memória estável (DevTools > Memory <= ~300 MB); sem travar.
 12. 390x844: uma página, swipe esquerda/direita, controles em duas linhas legíveis.
 13. Console: zero erros/warnings em todo o roteiro.
 14. Checklist da seção 8 do PRD.md preenchido.
+15. `livro-misto.pdf`: o círculo azul aparece em todas as páginas (JPEG 2000) e continua redondo; paisagem, girada e pequena inteiras e centralizadas.
+16. Seleção: duplo clique em palavra e arrasto selecionam sem virar; o clique seguinte só desfaz a seleção; um novo clique vira.
+17. 390x844 a 200 %: arrasto no meio da página só rola; começando na borda, vira.

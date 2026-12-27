@@ -7,6 +7,17 @@ import { toAppError } from '../shared/errors';
 // modo "fake worker" na thread principal e trava a UI em PDFs grandes.
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
+// Decodificadores (JPEG 2000, JBIG2, ICC), CMaps e fontes padrão são arquivos à
+// parte no pdf.js: sem estas URLs, imagens de livros escaneados somem sem erro
+// visível. Quem os publica em `/pdfjs/` é o plugin em `vite.config.ts`.
+const ASSETS = `${import.meta.env.BASE_URL}pdfjs/`;
+const ASSET_URLS = {
+  wasmUrl: `${ASSETS}wasm/`,
+  cMapUrl: `${ASSETS}cmaps/`,
+  standardFontDataUrl: `${ASSETS}standard_fonts/`,
+  iccUrl: `${ASSETS}iccs/`,
+};
+
 export interface LoadedDocument {
   doc: PDFDocumentProxy;
   pageCount: number;
@@ -20,7 +31,7 @@ export async function loadDocument(
 ): Promise<LoadedDocument> {
   try {
     const data = await source.arrayBuffer();
-    const task = pdfjs.getDocument({ data });
+    const task = pdfjs.getDocument({ data, ...ASSET_URLS });
     if (onProgress) task.onProgress = (p: { loaded: number; total: number }) => onProgress(p.loaded, p.total);
     const doc = await task.promise;
     const first = await doc.getPage(1);

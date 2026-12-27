@@ -5,8 +5,6 @@ import { usePageTextLayer } from '../pdf/usePageTextLayer';
 interface Props {
   page?: number;
   scale: number;
-  /** Escala em px de CSS (sem devicePixelRatio), para a camada de texto. */
-  cssScale: number;
   cssWidth: number;
   cssHeight: number;
   side: 'left' | 'right' | 'single';
@@ -17,13 +15,13 @@ interface Props {
   textLayer?: boolean;
 }
 
-export function Page({ page, scale, cssScale, cssWidth, cssHeight, side, textLayer = true }: Props) {
+export function Page({ page, scale, cssWidth, cssHeight, side, textLayer = true }: Props) {
   const bitmap = usePageBitmap(page, scale);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   // Só monta o texto depois que o bitmap chegou: evita texto selecionável
   // "flutuando" um frame antes da imagem da página aparecer por baixo.
-  usePageTextLayer(textLayerRef, textLayer && bitmap ? page : undefined, cssScale);
+  usePageTextLayer(textLayerRef, textLayer && bitmap ? page : undefined, cssWidth, cssHeight);
 
   useEffect(() => {
     const canvas = canvasRef.current;

@@ -3,6 +3,7 @@ import { pagesInSpread } from '../book/spreadLayout';
 import type { BookNavigation } from '../book/useBookNavigation';
 import { Page } from './Page';
 import { Sheet } from './Sheet';
+import { usePageClick } from './usePageClick';
 
 interface Props {
   nav: BookNavigation;
@@ -19,9 +20,6 @@ export interface PageMetrics {
   cssWidth: number; cssHeight: number;
   /** Escala de renderização do bitmap (px físicos, já multiplicada pelo devicePixelRatio). */
   scale: number;
-  /** Escala em px de CSS (sem devicePixelRatio): o que a camada de texto do
-      pdf.js precisa para posicionar o texto exatamente sobre o canvas exibido. */
-  cssScale: number;
 }
 
 export function usePageMetrics(
@@ -65,7 +63,6 @@ export function usePageMetrics(
       cssWidth: Math.round(pageSize.width * cssScale),
       cssHeight: Math.round(pageSize.height * cssScale),
       scale: Number((cssScale * dpr).toFixed(3)),
-      cssScale: Number(cssScale.toFixed(3)),
     };
   }, [area.w, area.h, pageSize.width, pageSize.height, mode, zoom]);
 }
@@ -79,6 +76,7 @@ const DEAD_ZONE = 0.15;
 export function Book({ nav, pageSize, zoom, onClickSide, onFlipDone, onMetrics }: Props) {
   const areaRef = useRef<HTMLDivElement>(null);
   const metrics = usePageMetrics(areaRef, pageSize, nav.mode, zoom);
+  const { onMouseDown, turn } = usePageClick(onClickSide);
 
   // `metrics` é memoizado em `usePageMetrics`, então este effect só roda quando
   // uma métrica muda de fato; `onMetrics` vem estável por `useCallback` no pai.
@@ -123,6 +121,7 @@ export function Book({ nav, pageSize, zoom, onClickSide, onFlipDone, onMetrics }
       <div
         className={`book book--${nav.mode}`}
         style={{ ['--page-w' as string]: `${metrics.cssWidth}px`, ['--page-h' as string]: `${metrics.cssHeight}px`, ['--progress' as string]: progress }}
+        onMouseDown={onMouseDown}
         data-flipping={nav.flip ? nav.flip.direction : undefined}
       >
         <div className="book__edge book__edge--left" aria-hidden="true" />
@@ -133,17 +132,17 @@ export function Book({ nav, pageSize, zoom, onClickSide, onFlipDone, onMetrics }
               const r = e.currentTarget.getBoundingClientRect();
               // Lado esquerdo: a lombada fica na borda direita deste elemento.
               if (r.width && (r.width - (e.clientX - r.left)) / r.width <= DEAD_ZONE) return;
-              onClickSide?.('left');
+              turn(e, 'left');
             }}>
-              <Page page={left} scale={metrics.scale} cssScale={metrics.cssScale} cssWidth={metrics.cssWidth} cssHeight={metrics.cssHeight} side="left" />
+              <Page page={left} scale={metrics.scale} cssWidth={metrics.cssWidth} cssHeight={metrics.cssHeight} side="left" />
             </div>
             <div className="book__side book__side--right" onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               // Lado direito: a lombada fica na borda esquerda deste elemento.
               if (r.width && (e.clientX - r.left) / r.width <= DEAD_ZONE) return;
-              onClickSide?.('right');
+              turn(e, 'right');
             }}>
-              <Page page={right} scale={metrics.scale} cssScale={metrics.cssScale} cssWidth={metrics.cssWidth} cssHeight={metrics.cssHeight} side="right" />
+              <Page page={right} scale={metrics.scale} cssWidth={metrics.cssWidth} cssHeight={metrics.cssHeight} side="right" />
             </div>
           </>
         ) : (
@@ -152,9 +151,9 @@ export function Book({ nav, pageSize, zoom, onClickSide, onFlipDone, onMetrics }
             if (!r.width) return;
             const frac = (e.clientX - r.left) / r.width;
             if (frac > 0.5 - DEAD_ZONE && frac < 0.5 + DEAD_ZONE) return;
-            onClickSide?.(frac < 0.5 ? 'left' : 'right');
+            turn(e, frac < 0.5 ? 'left' : 'right');
           }}>
-            <Page page={single} scale={metrics.scale} cssScale={metrics.cssScale} cssWidth={metrics.cssWidth} cssHeight={metrics.cssHeight} side="single" />
+            <Page page={single} scale={metrics.scale} cssWidth={metrics.cssWidth} cssHeight={metrics.cssHeight} side="single" />
           </div>
         )}
         <div className="book__spine" aria-hidden="true" />

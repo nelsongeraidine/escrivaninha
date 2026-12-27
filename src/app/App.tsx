@@ -39,5 +39,5 @@ export function App() {
       />
     );
   }
-  return <ReaderView book={state.book} onBack={() => dispatch({ type: 'back-to-library' })} />;
+  return <ReaderView book={state.book} onBack={(position) => dispatch({ type: 'back-to-library', ...position })} />;
 }

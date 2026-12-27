@@ -1,6 +1,6 @@
 # PRD: Escrivaninha
 
-Data de Atualização: 18-09-2026_Versão 0.19
+Data de Atualização: 27-12-2026_Versão 0.20
 
 ## 1. Produto
 
@@ -114,5 +114,6 @@ com as fixtures de 3, 50 e 800 páginas. Roteiro em `docs/validation.md`.
 | 0.17 | 18-09-2026 | P3 da revisão UI/UX: camada de texto selecionável/pesquisável do pdf.js sobre o canvas de cada página. Habilita copiar texto, busca nativa do navegador (Ctrl+F) e leitura por tecnologia assistiva nas páginas visíveis; o canvas vira decorativo (`aria-hidden`) e a página ganha `role="group"`/`aria-label`. Verificado que o clique para virar página (RF07) continua funcionando em cima do texto. |
 | 0.18 | 18-09-2026 | Últimos itens do backlog do critique: indicador mostra o destino da virada assim que ela começa, não só ao terminar; salto de página fora do intervalo mostra aviso inline e mantém o campo aberto para corrigir, em vez de clampar em silêncio; virada de página com leve `scaleY` no meio do giro e realce de curvatura animado (`curl`), sombra de pico mais baixa (0,85→0,55). |
 | 0.19 | 18-09-2026 | Busca no livro aberto (confirmado: leitor continua de 1 livro por vez, escopo não inclui biblioteca com vários PDFs). Indexação preguiçosa (só começa na primeira busca), painel com resultados (página + trecho destacado), salto direto ao clicar. Sem dependência nova. Corrigido bug real encontrado em teste: o StrictMode do React em dev deixava a indexação travada em 0% para sempre (flag de cancelamento zerada só no cleanup, não na montagem). |
+| 0.20 | 27-12-2026 | Correção de cinco bugs de leitura. "Continuar lendo" retoma a página e o zoom atuais (antes voltava à página em que o arquivo foi aberto e gravava essa por cima). Imagens JPEG 2000 aparecem: decodificadores, CMaps, fontes padrão e perfis ICC do pdf.js passam a ser servidos em `/pdfjs/`. Página de formato diferente da primeira aparece inteira e centralizada no papel, sem esticar, com a camada de texto alinhada (inclusive em página girada). Selecionar texto não vira mais a página; em contrapartida, o clique com mouse sobre texto espera 300 ms para distinguir o duplo clique. Com zoom, o arrasto horizontal só vira a página quando começa na borda do conteúdo. Fixture `livro-misto.pdf` e testes compatíveis com o Node 26. |
 
 Spec técnico detalhado: `docs/superpowers/specs/2026-09-02-escrivaninha-design.md`.
