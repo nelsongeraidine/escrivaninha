@@ -25,3 +25,5 @@ Viewports: 1440x900 (spread), 1024x768 (spread), 390x844 (single).
 15. `livro-misto.pdf`: o círculo azul aparece em todas as páginas (JPEG 2000) e continua redondo; paisagem, girada e pequena inteiras e centralizadas.
 16. Seleção: duplo clique em palavra e arrasto selecionam sem virar; o clique seguinte só desfaz a seleção; um novo clique vira.
 17. 390x844 a 200 %: arrasto no meio da página só rola; começando na borda, vira.
+18. Busca em `livro-800.pdf`: "pagina" (sem acento) informa 1600 resultados, lista 200 e a digitação não trava.
+19. Dois livros: ler A até a página N, abrir B, reabrir A: volta à página N e ao mesmo zoom.

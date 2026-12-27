@@ -1,9 +1,9 @@
 import { useCallback, type Dispatch } from 'react';
 import type { AppAction, OpenBook } from './appState';
-import { loadDocument, destroyDocument } from '../pdf/pdfDocument';
+import { loadReaderModules } from './readerModules';
 import { validatePdfFile } from '../shared/validatePdfFile';
 import { toAppError } from '../shared/errors';
-import { loadReadingState, matchesFile, saveReadingState } from '../persistence/readingState';
+import { loadReadingState, saveReadingState } from '../persistence/readingState';
 import { saveCurrentBook, loadCurrentBook } from '../persistence/bookStore';
 import { normalizeZoom } from '../book/zoomLevels';
 
@@ -15,6 +15,7 @@ export function useOpenBook(dispatch: Dispatch<AppAction>, current?: OpenBook) {
   const open = useCallback(async (blob: Blob, name: string, size: number) => {
     dispatch({ type: 'open-start', name });
     try {
+      const { loadDocument, destroyDocument } = await loadReaderModules();
       const loaded = await loadDocument(blob, (l, t) => {
         if (t > 0) dispatch({ type: 'open-progress', progress: Math.min(l / t, 1) });
       });
@@ -22,9 +23,7 @@ export function useOpenBook(dispatch: Dispatch<AppAction>, current?: OpenBook) {
       // se `loadDocument` falhar, o livro que já estava aberto continua utilizável
       // e a tela de erro pode oferecer "voltar para o livro".
       if (current) await destroyDocument(current.loaded);
-      const saved = loadReadingState();
-      const same = saved !== null && matchesFile(saved, { name, size });
-      const resumed = same ? saved : null;
+      const resumed = loadReadingState({ name, size });
       const book: OpenBook = {
         loaded, name, size, blob,
         // Só retoma página/zoom se o estado salvo for do mesmo arquivo; o clamp

@@ -148,7 +148,7 @@ function ReaderInner({ book, onBack }: Props) {
       <SearchPanel
         open={searchOpen}
         query={search.query} onQueryChange={search.setQuery}
-        results={search.results} indexing={search.indexing} progress={search.progress}
+        results={search.results} total={search.total} indexing={search.indexing} progress={search.progress}
         onJump={jumpToResult} onClose={closeSearch}
       />
       <Book nav={nav} pageSize={book.loaded.pageSize} zoom={zoom} onMetrics={onMetrics}

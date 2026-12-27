@@ -18,17 +18,16 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist "node_modules\" (
-  echo Preparando a Escrivaninha pela primeira vez, aguarde...
-  call npm install
-  if errorlevel 1 (
-    echo Falha ao instalar. Verifique a conexao e tente de novo.
-    pause
-    exit /b 1
-  )
+REM Instala e gera o build so quando algo mudou desde a ultima vez.
+node scripts\preparar.mjs
+if errorlevel 1 (
+  echo Falha ao preparar. Verifique a conexao e tente de novo.
+  pause
+  exit /b 1
 )
 
+REM Serve o build, nao o servidor de desenvolvimento. A porta continua 5173: o
+REM navegador guarda o livro e a pagina por endereco, e trocar a porta os perderia.
 echo Abrindo a Escrivaninha... Feche esta janela para encerrar.
-start "" "http://localhost:5173"
-call npm run dev -- --port 5173 --strictPort
+call npm run preview -- --port 5173 --strictPort --open
 pause

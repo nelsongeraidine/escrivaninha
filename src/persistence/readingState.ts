@@ -1,39 +1,52 @@
-const KEY = 'escrivaninha.reading';
+const KEY = 'escrivaninha.progress';
+// Até a v0.20 havia uma única posição, a do último livro aberto.
+const LEGACY_KEY = 'escrivaninha.reading';
+// Cada posição pesa ~100 bytes; o teto só impede a lista de crescer para sempre.
+export const MAX_BOOKS = 200;
 
-export interface ReadingState {
-  name: string;
-  size: number;
+export interface BookId { name: string; size: number }
+
+export interface ReadingState extends BookId {
   page: number;
   zoom: number;
   updatedAt: number;
 }
 
-export function loadReadingState(): ReadingState | null {
+/** Posições de leitura, da mais recente para a mais antiga. */
+function readAll(): ReadingState[] {
+  const list = parse(KEY);
+  if (Array.isArray(list)) return list.filter(isReadingState);
+  const legacy = parse(LEGACY_KEY);
+  return isReadingState(legacy) ? [legacy] : [];
+}
+
+function parse(key: string): unknown {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (!isReadingState(parsed)) return null;
-    return parsed;
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
   } catch {
+    // JSON corrompido ou armazenamento bloqueado: começa do zero.
     return null;
   }
 }
 
+// Nome + tamanho identificam o livro sem precisar ler o arquivo inteiro.
+function sameBook(a: BookId, b: BookId): boolean {
+  return a.name === b.name && a.size === b.size;
+}
+
+export function loadReadingState(book: BookId): ReadingState | null {
+  return readAll().find((s) => sameBook(s, book)) ?? null;
+}
+
 export function saveReadingState(state: Omit<ReadingState, 'updatedAt'>): void {
+  const others = readAll().filter((s) => !sameBook(s, state));
+  const list = [{ ...state, updatedAt: Date.now() }, ...others].slice(0, MAX_BOOKS);
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...state, updatedAt: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify(list));
+    localStorage.removeItem(LEGACY_KEY);
   } catch {
     // Cota cheia ou modo privado: a leitura continua, só não persiste.
   }
-}
-
-export function clearReadingState(): void {
-  try { localStorage.removeItem(KEY); } catch { /* idem */ }
-}
-
-export function matchesFile(state: ReadingState | null, file: { name: string; size: number }): boolean {
-  return !!state && state.name === file.name && state.size === file.size;
 }
 
 function isReadingState(v: unknown): v is ReadingState {

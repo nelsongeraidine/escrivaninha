@@ -12,16 +12,14 @@ vi.mock('../pdf/pdfDocument', () => ({
   loadDocument: vi.fn(),
   destroyDocument: vi.fn(),
 }));
+// O leitor é carregado junto com o pdf.js; a tela em si não interessa aqui.
+vi.mock('../reader/ReaderView', () => ({ ReaderView: () => null }));
 // `bookStore` toca IndexedDB; aqui basta espionar as chamadas.
 vi.mock('../persistence/bookStore', () => ({
   saveCurrentBook: vi.fn().mockResolvedValue(undefined),
   loadCurrentBook: vi.fn().mockResolvedValue(null),
 }));
-// Mantém `matchesFile` real (é função pura) e troca só os acessos ao localStorage.
-vi.mock('../persistence/readingState', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../persistence/readingState')>();
-  return { ...actual, loadReadingState: vi.fn(), saveReadingState: vi.fn() };
-});
+vi.mock('../persistence/readingState', () => ({ loadReadingState: vi.fn(), saveReadingState: vi.fn() }));
 
 const loadDocument = pdfDocument.loadDocument as unknown as Mock;
 const destroyDocument = pdfDocument.destroyDocument as unknown as Mock;

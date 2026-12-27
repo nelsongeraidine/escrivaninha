@@ -1,30 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDocument } from './RendererContext';
+import { countOccurrences, findOccurrences, foldText, type Occurrence } from './textSearch';
 
-export interface SearchResult { page: number; before: string; match: string; after: string }
+export interface SearchResult extends Occurrence { page: number }
+
+// Teto de trechos na lista: um termo como "de" aparece milhares de vezes num
+// livro, e montar tudo isso travaria a digitação. O total continua exato.
+export const MAX_RESULTS = 200;
 
 // Baixa concorrência: extrair texto compete pelo mesmo worker do pdf.js que
 // renderiza as páginas visíveis; poucos pedidos por vez evita competir demais
 // com o que o usuário está lendo agora.
 const CONCURRENCY = 3;
-// Caracteres de contexto ao redor do termo, para o trecho do resultado.
-const CONTEXT = 30;
 
 /**
  * Busca por substring no livro inteiro (não só nas páginas na tela). A
  * indexação é preguiçosa: só começa na primeira busca real, para não competir
  * com o carregamento do livro. Não persiste entre sessões; é refeita a cada
- * vez. Sem normalização de acento nem stemming: é um leitor pessoal, não um
- * motor de busca.
+ * vez. Ignora acento e caixa, mas não faz stemming: é um leitor pessoal, não
+ * um motor de busca.
  */
 export function useBookSearch(pageCount: number) {
   const doc = useDocument();
   const [query, setQueryState] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [total, setTotal] = useState(0);
   const [indexing, setIndexing] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const index = useRef<Map<number, string>>(new Map());
+  const index = useRef<Map<number, { text: string; folded: string }>>(new Map());
   const started = useRef(false);
   const cancelled = useRef(false);
 
@@ -39,23 +43,23 @@ export function useBookSearch(pageCount: number) {
   }, []);
 
   const runSearch = useCallback((q: string) => {
-    const needle = q.trim().toLowerCase();
-    if (!needle) { setResults([]); return; }
+    const needle = foldText(q);
     const found: SearchResult[] = [];
-    for (const [page, text] of index.current) {
-      const idx = text.toLowerCase().indexOf(needle);
-      if (idx === -1) continue;
-      const start = Math.max(0, idx - CONTEXT);
-      const end = Math.min(text.length, idx + needle.length + CONTEXT);
-      found.push({
-        page,
-        before: (start > 0 ? '…' : '') + text.slice(start, idx).trim(),
-        match: text.slice(idx, idx + needle.length),
-        after: text.slice(idx + needle.length, end).trim() + (end < text.length ? '…' : ''),
-      });
+    let count = 0;
+    if (needle) {
+      // As páginas entram no índice fora de ordem (indexação concorrente); sem
+      // ordenar antes, o teto de resultados cortaria páginas do começo.
+      for (const page of [...index.current.keys()].sort((x, y) => x - y)) {
+        const { text, folded } = index.current.get(page)!;
+        const here = countOccurrences(folded, needle);
+        count += here;
+        if (here && found.length < MAX_RESULTS) {
+          for (const o of findOccurrences(text, needle, MAX_RESULTS - found.length)) found.push({ page, ...o });
+        }
+      }
     }
-    found.sort((a, b) => a.page - b.page);
     setResults(found);
+    setTotal(count);
   }, []);
 
   const ensureIndexing = useCallback(() => {
@@ -74,7 +78,7 @@ export function useBookSearch(pageCount: number) {
           const content = await pdfPage.getTextContent();
           if (cancelled.current) return;
           const text = content.items.map((it) => ('str' in it ? it.str : '')).join(' ');
-          index.current.set(page, text);
+          index.current.set(page, { text, folded: foldText(text) });
         } catch (e) {
           console.error('Falha ao indexar página para busca', page, e);
         }
@@ -103,5 +107,5 @@ export function useBookSearch(pageCount: number) {
   // resultados progressivamente, sem o usuário precisar digitar de novo.
   useEffect(() => { if (query.trim()) runSearch(query); }, [progress, query, runSearch]);
 
-  return { query, setQuery, results, indexing, progress };
+  return { query, setQuery, results, total, indexing, progress };
 }

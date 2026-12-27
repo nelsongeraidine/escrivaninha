@@ -25,6 +25,6 @@ describe('ReaderView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aumentar zoom' }));
     fireEvent.click(screen.getByRole('button', { name: 'Biblioteca' }));
     expect(onBack).toHaveBeenCalledWith({ page: 12, zoom: 125 });
-    expect(loadReadingState()).toMatchObject({ page: 12, zoom: 125 });
+    expect(loadReadingState(book)).toMatchObject({ page: 12, zoom: 125 });
   });
 });
