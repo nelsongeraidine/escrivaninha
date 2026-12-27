@@ -44,7 +44,9 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, onSwipe: (dir: 'lef
     const onStart = (e: TouchEvent) => {
       // Com a tela ampliada pela pinça nativa, um dedo só move a área visível.
       const pinched = (window.visualViewport?.scale ?? 1) > 1.01;
-      if (e.touches.length === 1 && !pinched) {
+      // Painéis abertos sobre o livro: o gesto é deles, não da página atrás.
+      const inPanel = e.target instanceof Element && e.target.closest('[data-no-swipe]') !== null;
+      if (e.touches.length === 1 && !pinched && !inPanel) {
         start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         room = horizontalRoom(e.target, el);
       } else start = null;

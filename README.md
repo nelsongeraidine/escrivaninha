@@ -2,7 +2,7 @@
 
 **Sua biblioteca particular.** Um leitor de PDF que apresenta o documento como um livro físico: páginas lado a lado, virada de página animada, navegação por mouse, teclado e toque. Tudo roda no navegador; o arquivo nunca sai do seu dispositivo.
 
-Versão 0.21 (27-12-2026).
+Versão 0.22 (27-12-2026).
 
 ## Como usar (sem saber programar)
 
@@ -26,6 +26,8 @@ O último livro aberto fica salvo no próprio navegador (até 150 MB); na próxi
 | Ir para uma página | clique em `Página N / T` na barra inferior, digite o número, `Enter` |
 | Zoom | `−` e `+` na barra (50 % a 200 %) |
 | Buscar no livro | lupa na barra; ignora acentos e maiúsculas |
+| Sumário | botão na barra ou `S`; aparece quando o PDF traz um sumário embutido |
+| Desfazer um salto | botão `Voltar à página N`, visível por 10 s depois de saltar pelo sumário ou pela busca |
 | Tela cheia | botão na barra; `Esc` sai |
 | Voltar à biblioteca | `← Biblioteca` no canto superior esquerdo |
 
@@ -39,9 +41,9 @@ Stack: Vite 8, React 19, TypeScript strict, [pdf.js](https://mozilla.github.io/p
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # produção em dist/
-npm test           # Vitest (106 testes)
+npm test           # Vitest (126 testes)
 npm run lint       # oxlint + tsc
-node scripts/make-fixtures.mjs   # PDFs de teste (3, 50 e 800 páginas, e formatos mistos) em fixtures/
+node scripts/make-fixtures.mjs   # PDFs de teste (3, 50 e 800 páginas, sumário e formatos mistos) em fixtures/
 ```
 
 Estrutura resumida:
@@ -68,11 +70,22 @@ Deploy: site estático; funciona em Vercel, Netlify ou GitHub Pages com `npm run
 Na v0.20 o LCP no celular era 2,84 s. Único recurso bloqueante: o CSS (cerca de 0,5 s no celular).
 Heap antes e depois de 20 viradas e 10 idas à biblioteca: 7,43 MB e 7,95 MB, sem nós soltos.
 
+#### v0.22 (27-12-2026, build de produção local)
+
+| Condição | LCP | CLS | Maior tarefa | Bloqueio total |
+|---|---|---|---|---|
+| Desktop, sem limitação | 0,16 s | 0,00 | 62 ms | 12 ms |
+| Celular (390x844, CPU 4x, Slow 4G), 4 traces | 2,01 a 2,18 s | 0,01 | 189 a 309 ms | 211 a 341 ms |
+
+A maior tarefa passou da meta de 200 ms em 3 dos 4 traces. Comparação alternada com a v0.21 na mesma sessão, sem gravar trace (2 medições cada): v0.21 com LCP de 1,77 s e maior tarefa de 146 ms; v0.22 com LCP de 1,78 e 2,15 s e maior tarefa de 66 e 75 ms. O JavaScript inicial é do mesmo tamanho nas duas; não há sinal de regressão.
+Heap antes e depois de 10 ciclos de abrir o sumário, saltar e voltar: 6,45 MB e 6,54 MB, sem nós soltos.
+Caso extremo, sumário de 1.600 itens com CPU 4x: abrir a folha gera tarefa de cerca de 450 ms.
+
 ## Privacidade
 
 Nenhum dado sai do navegador. Não há servidor, conta, telemetria ou upload. O PDF fica no IndexedDB do seu navegador só para o card "Continuar lendo"; limpar os dados do site apaga tudo.
 
-## Limitações conhecidas (v0.21)
+## Limitações conhecidas (v0.22)
 
 - PDFs protegidos por senha ainda não abrem.
 - Um livro por vez na biblioteca (vários livros e marcadores são evoluções previstas).

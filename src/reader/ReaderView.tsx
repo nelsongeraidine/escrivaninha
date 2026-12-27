@@ -3,7 +3,7 @@ import type { OpenBook } from '../app/appState';
 import { RendererProvider, useRenderer } from '../pdf/RendererContext';
 import { useBookNavigation } from '../book/useBookNavigation';
 import { useViewMode, usePrefersReducedMotion } from '../shared/useMediaQuery';
-import { pagesInSpread, pagesToPrefetch, prefetchRadiusFor } from '../book/spreadLayout';
+import { pagesInSpread, pagesToPrefetch, prefetchRadiusFor, spreadForPage } from '../book/spreadLayout';
 import { nextZoom, prevZoom } from '../book/zoomLevels';
 import { useFullscreen } from '../shared/useFullscreen';
 import { useAutoHide } from '../shared/useAutoHide';
@@ -11,9 +11,12 @@ import { useKeyboardNav } from '../shared/useKeyboardNav';
 import { useSwipe } from '../shared/useSwipe';
 import { saveReadingState } from '../persistence/readingState';
 import { useBookSearch } from '../pdf/useBookSearch';
+import { useOutline } from '../pdf/useOutline';
 import { Book, type PageMetrics } from './Book';
 import { ReaderControls } from './ReaderControls';
 import { SearchPanel } from './SearchPanel';
+import { TocPanel } from './TocPanel';
+import { ReturnPill } from './ReturnPill';
 
 interface Props { book: OpenBook; onBack: (position: { page: number; zoom: number }) => void }
 
@@ -58,18 +61,19 @@ function ReaderInner({ book, onBack }: Props) {
   }, [nav.currentPage, zoom, fullscreen]);
   const { visible, poke, hold } = useAutoHide(2500, interacted);
 
-  const [searchOpen, setSearchOpen] = useState(false);
+  // Um painel por vez: busca e sumário ocupam o mesmo lugar sobre o livro.
+  const [panel, setPanel] = useState<'search' | 'toc' | null>(null);
   const search = useBookSearch(nav.pageCount);
-  const closeSearch = useCallback(() => { setSearchOpen(false); hold(false); }, [hold]);
-  const toggleSearch = useCallback(() => {
-    setSearchOpen((open) => {
-      // Abrir a busca segura a barra visível (igual passar o mouse em cima);
-      // fechar devolve ao auto-hide normal.
-      hold(!open);
-      return !open;
-    });
-  }, [hold]);
-  const jumpToResult = useCallback((page: number) => { nav.goToPage(page); closeSearch(); }, [nav, closeSearch]);
+  const toc = useOutline();
+  const hasToc = toc.length > 0;
+  const closePanel = useCallback(() => { setPanel(null); hold(false); }, [hold]);
+  const togglePanel = useCallback((which: 'search' | 'toc') => {
+    const next = panel === which ? null : which;
+    setPanel(next);
+    // Painel aberto segura a barra visível (igual passar o mouse em cima);
+    // fechar devolve ao auto-hide normal.
+    hold(next !== null);
+  }, [panel, hold]);
 
   const onMetrics = useCallback((m: PageMetrics) => setMetrics(m), []);
 
@@ -87,17 +91,38 @@ function ReaderInner({ book, onBack }: Props) {
     ? displaySpread.page
     : displaySpread.right ?? displaySpread.left ?? nav.currentPage;
 
-  // Teclado global: setas/PageUp-Down/Home/End viram página; Esc sai da tela cheia.
+  // De onde o leitor saiu no último salto por sumário ou busca. Saltos seguidos
+  // mantêm a primeira origem: é para lá que se quer voltar depois de procurar.
+  const [returnPage, setReturnPage] = useState<number | null>(null);
+  const clearReturn = useCallback(() => setReturnPage(null), []);
+  const spreadOf = (page: number) => spreadForPage(page, nav.mode, nav.pageCount);
+  const jumpTo = (page: number) => {
+    if (spreadOf(page) !== displaySpreadIndex) setReturnPage((origin) => origin ?? displayPage);
+    nav.goToPage(page);
+    closePanel();
+  };
+  // Voltou à origem por conta própria: o atalho perdeu o sentido.
+  const backAtOrigin = returnPage !== null && !nav.flip && nav.spreadIndex === spreadOf(returnPage);
+  useEffect(() => { if (backAtOrigin) clearReturn(); }, [backAtOrigin, clearReturn]);
+
+  // O elemento focado some junto com o painel ou o atalho, e o foco cairia no
+  // body: devolve ao leitor para o próximo Tab não recomeçar do topo da página.
+  useEffect(() => {
+    if (document.activeElement === document.body) rootRef.current?.focus();
+  }, [panel, returnPage]);
+
+  // Teclado global: setas/PageUp-Down/Home/End viram página; Esc sai da tela cheia; S abre o sumário.
   const handlers = useMemo(() => ({
     next: nav.next, prev: nav.prev,
     first: () => nav.goToPage(1), last: () => nav.goToPage(nav.pageCount),
-    // Esc fecha a busca primeiro (se estiver com foco fora do campo de texto,
-    // ex.: num resultado clicado); só sai de tela cheia se a busca já estiver fechada.
+    // Esc fecha o painel primeiro (com o foco fora dele, ex.: na barra); só sai
+    // de tela cheia se não houver painel aberto.
     exitFullscreen: () => {
-      if (searchOpen) { closeSearch(); return; }
+      if (panel) { closePanel(); return; }
       if (document.fullscreenElement) void document.exitFullscreen();
     },
-  }), [nav, searchOpen, closeSearch]);
+    toggleToc: hasToc ? () => togglePanel('toc') : undefined,
+  }), [nav, panel, closePanel, togglePanel, hasToc]);
   useKeyboardNav(handlers);
 
   // Swipe horizontal no toque: esquerda avança, direita volta.
@@ -146,13 +171,18 @@ function ReaderInner({ book, onBack }: Props) {
           moldura de "biblioteca particular" evapora assim que o livro abre. */}
       <div className="reader__title" data-visible={visible} aria-hidden="true">{book.name}</div>
       <SearchPanel
-        open={searchOpen}
+        open={panel === 'search'}
         query={search.query} onQueryChange={search.setQuery}
         results={search.results} total={search.total} indexing={search.indexing} progress={search.progress}
-        onJump={jumpToResult} onClose={closeSearch}
+        onJump={jumpTo} onClose={closePanel}
       />
+      {panel === 'toc' && <TocPanel items={toc} page={lastVisiblePage} onJump={jumpTo} onClose={closePanel} />}
       <Book nav={nav} pageSize={book.loaded.pageSize} zoom={zoom} onMetrics={onMetrics}
         onClickSide={(s) => (s === 'right' ? nav.next() : nav.prev())} onFlipDone={nav.finishFlip} />
+      {returnPage !== null && (
+        <ReturnPill page={returnPage} onExpire={clearReturn}
+          onReturn={() => { nav.goToPage(returnPage); clearReturn(); }} />
+      )}
       <div onMouseEnter={() => hold(true)} onMouseLeave={() => hold(false)} onFocus={() => hold(true)} onBlur={() => hold(false)}>
         <ReaderControls
           visible={visible}
@@ -160,7 +190,8 @@ function ReaderInner({ book, onBack }: Props) {
           onPrev={nav.prev} onNext={nav.next} onGoTo={nav.goToPage}
           onZoomIn={() => setZoom((z) => nextZoom(z))} onZoomOut={() => setZoom((z) => prevZoom(z))}
           onToggleFullscreen={toggleFullscreen}
-          onToggleSearch={toggleSearch} searchActive={searchOpen}
+          onToggleSearch={() => togglePanel('search')} searchActive={panel === 'search'}
+          onToggleToc={hasToc ? () => togglePanel('toc') : undefined} tocActive={panel === 'toc'}
         />
       </div>
     </div>

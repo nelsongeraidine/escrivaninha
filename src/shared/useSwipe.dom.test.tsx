@@ -6,7 +6,12 @@ import { useSwipe } from './useSwipe';
 function Harness({ onSwipe }: { onSwipe: (d: 'left' | 'right') => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useSwipe(ref, onSwipe);
-  return <div ref={ref}><div data-testid="area" style={{ overflowX: 'auto' }}><p>texto</p></div></div>;
+  return (
+    <div ref={ref}>
+      <div data-testid="area" style={{ overflowX: 'auto' }}><p>texto</p></div>
+      <div data-no-swipe=""><p>painel</p></div>
+    </div>
+  );
 }
 
 /** Monta a área rolável (jsdom não calcula layout) e arrasta o dedo. */
@@ -24,6 +29,14 @@ function swipe(scroll: { left: number; content: number }, fromX: number, toX: nu
 }
 
 describe('useSwipe com área rolável', () => {
+  it('arrastar dentro de um painel não vira a página atrás dele', () => {
+    const onSwipe = vi.fn();
+    render(<Harness onSwipe={onSwipe} />);
+    const p = screen.getByText('painel');
+    fireEvent.touchStart(p, { touches: [{ clientX: 300, clientY: 10 }] });
+    fireEvent.touchEnd(p, { changedTouches: [{ clientX: 100, clientY: 10 }] });
+    expect(onSwipe).not.toHaveBeenCalled();
+  });
   it('sem conteúdo para rolar, vira a página', () => {
     expect(swipe({ left: 0, content: 400 }, 300, 100)).toHaveBeenCalledWith('left');
   });

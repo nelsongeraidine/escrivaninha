@@ -2,7 +2,7 @@
 // Escrito à mão para não adicionar dependência só para fixtures.
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-function makePdf(pageCount) {
+function makePdf(pageCount, toc = []) {
   const objects = [];
   const add = (body) => { objects.push(body); return objects.length; };
   // WinAnsiEncoding: sem isso a Helvetica base-14 usa StandardEncoding e o octal
@@ -18,10 +18,56 @@ function makePdf(pageCount) {
   }
   const realPagesId = add(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>`);
   if (realPagesId !== pagesId) throw new Error('cálculo do id de /Pages divergiu');
-  const catalogId = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  const extra = toc.length ? addOutline(add, objects.length + 1, toc, (n) => `${pageIds[n - 1]} 0 R`) : '';
+  const catalogId = add(`<< /Type /Catalog /Pages ${pagesId} 0 R ${extra}>>`);
 
   return serialize(objects, catalogId);
 }
+
+// Título em UTF-16BE, como os geradores reais gravam acentos no sumário.
+const utf16 = (t) => `<FEFF${[...t].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('')}>`;
+
+// Escreve a árvore do sumário (lista ligada de objetos) e devolve as entradas do
+// catálogo. Cada item é [título, destino, subitens]; o destino é o número da
+// página, ou texto pronto para exercitar as outras formas que o formato permite.
+function addOutline(add, rootId, toc, pageRef) {
+  let nextId = rootId + 1;
+  const plan = (list, parent) => {
+    const nodes = list.map(([title, dest, children = []]) => {
+      const node = { id: nextId++, title, dest, parent };
+      node.children = plan(children, node.id);
+      return node;
+    });
+    return nodes;
+  };
+  const roots = plan(toc, rootId);
+  const range = (nodes) => (nodes.length ? `/First ${nodes[0].id} 0 R /Last ${nodes.at(-1).id} 0 R /Count ${nodes.length} ` : '');
+  add(`<< /Type /Outlines ${range(roots)}>>`);
+  const write = (nodes) => nodes.forEach((n, i) => {
+    const prev = i > 0 ? `/Prev ${nodes[i - 1].id} 0 R ` : '';
+    const next = i < nodes.length - 1 ? `/Next ${nodes[i + 1].id} 0 R ` : '';
+    const dest = typeof n.dest === 'number' ? `[${pageRef(n.dest)} /Fit]` : n.dest;
+    const id = add(`<< /Title ${utf16(n.title)} /Parent ${n.parent} 0 R ${prev}${next}${range(n.children)}/Dest ${dest} >>`);
+    if (id !== n.id) throw new Error('cálculo do id do sumário divergiu');
+    write(n.children);
+  });
+  write(roots);
+  return `/Outlines ${rootId} 0 R /Dests << /expansao [${pageRef(15)} /Fit] >> `;
+}
+
+const TOC = [
+  ['Apresentação', 2],
+  ['Parte I: Origens', 4, [
+    ['O começo de tudo', 5, [['Os primeiros anos', 6], ['A travessia', 8]]],
+    ['A formação de uma biblioteca particular e os livros que resistiram ao tempo', 10],
+  ]],
+  ['Parte II: Expansão', '/expansao', [
+    ['Novos leitores', 16],
+    ['Índice direto (página 21)', '[20 /Fit]'],
+    ['Destino quebrado', '/nao-existe'],
+  ]],
+  ['Conclusão', 28],
+];
 
 function serialize(objects, catalogId) {
   let out = '%PDF-1.5\n%\xE2\xE3\xCF\xD3\n';
@@ -72,5 +118,7 @@ for (const n of [3, 50, 800]) {
   writeFileSync(`fixtures/livro-${n}.pdf`, makePdf(n));
   console.log(`fixtures/livro-${n}.pdf`);
 }
+writeFileSync('fixtures/livro-sumario.pdf', makePdf(30, TOC));
+console.log('fixtures/livro-sumario.pdf');
 writeFileSync('fixtures/livro-misto.pdf', makeMixedPdf());
 console.log('fixtures/livro-misto.pdf');

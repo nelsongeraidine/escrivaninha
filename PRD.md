@@ -1,6 +1,6 @@
 # PRD: Escrivaninha
 
-Data de Atualização: 27-12-2026_Versão 0.21
+Data de Atualização: 27-12-2026_Versão 0.22
 
 ## 1. Produto
 
@@ -46,6 +46,9 @@ Leitor individual, em desktop, notebook, tablet ou smartphone, que quer uma expe
 | RF17 | Arrastar a página com o dedo/mouse (drag curl) | Futuro |
 | RF18 | Vários livros na biblioteca | Futuro |
 | RF19 | PDFs protegidos por senha | Futuro |
+| RF20 | Sumário embutido no PDF em folha de papel, com o capítulo atual marcado e salto direto; sem sumário no arquivo, sem botão | Obrigatório |
+| RF21 | Atalho temporário "Voltar à página N" depois de um salto pelo sumário ou pela busca | Obrigatório |
+| RF22 | Links internos e externos clicáveis nas páginas (externos em nova aba, só `http`, `https` e `mailto`) | Futuro (0.23) |
 
 ## 5. Requisitos não funcionais
 
@@ -68,6 +71,7 @@ Referência: biblioteca/escritório clássico; madeira escura, marrons, dourado 
 | 02-09-2026 | Persistir o PDF no IndexedDB com teto de 150 MB; acima disso, só metadados. |
 | 02-09-2026 | MVP com um único livro atual na biblioteca. |
 | 02-09-2026 | Stack: Vite 8, React 19, TypeScript, pdfjs-dist 6, CSS puro; deploy alvo Vercel. |
+| 27-12-2026 | Sumário só quando o PDF traz um embutido; não deduzir capítulos por tamanho de letra (erraria em silêncio). Numeração igual à do indicador (página física do PDF), não a impressa. |
 
 ## 8. Critérios de aceitação
 
@@ -116,5 +120,6 @@ com as fixtures de 3, 50 e 800 páginas. Roteiro em `docs/validation.md`.
 | 0.19 | 18-09-2026 | Busca no livro aberto (confirmado: leitor continua de 1 livro por vez, escopo não inclui biblioteca com vários PDFs). Indexação preguiçosa (só começa na primeira busca), painel com resultados (página + trecho destacado), salto direto ao clicar. Sem dependência nova. Corrigido bug real encontrado em teste: o StrictMode do React em dev deixava a indexação travada em 0% para sempre (flag de cancelamento zerada só no cleanup, não na montagem). |
 | 0.20 | 27-12-2026 | Correção de cinco bugs de leitura. "Continuar lendo" retoma a página e o zoom atuais (antes voltava à página em que o arquivo foi aberto e gravava essa por cima). Imagens JPEG 2000 aparecem: decodificadores, CMaps, fontes padrão e perfis ICC do pdf.js passam a ser servidos em `/pdfjs/`. Página de formato diferente da primeira aparece inteira e centralizada no papel, sem esticar, com a camada de texto alinhada (inclusive em página girada). Selecionar texto não vira mais a página; em contrapartida, o clique com mouse sobre texto espera 300 ms para distinguir o duplo clique. Com zoom, o arrasto horizontal só vira a página quando começa na borda do conteúdo. Fixture `livro-misto.pdf` e testes compatíveis com o Node 26. |
 | 0.21 | 27-12-2026 | Dependências atualizadas pelo lockfile (6 vulnerabilidades do `npm audit` zeradas, sem troca de versão maior). `Abrir Escrivaninha.bat` passa a servir o build de produção, instalando e compilando só quando algo mudou. Busca ignora acento, acha todas as ocorrências de cada página e informa o total (lista os 200 primeiros trechos). Página e zoom guardados por arquivo (até 200 livros), com migração da posição antiga; a biblioteca continua com um único livro. Leitor e pdf.js carregados à parte, depois da tela inicial: JavaScript inicial de 656 kB para 202 kB e LCP no celular de 2,84 s para cerca de 2,0 s. |
+| 0.22 | 27-12-2026 | Sumário do livro (RF20): folha de papel creme aberta por botão na barra ou tecla `S`, dois níveis à vista e os demais sob seta, item atual marcado e já visível, destino quebrado sem número e sem clique. Atalho "Voltar à página N" por 10 s após salto pelo sumário ou pela busca (RF21). Deslizar o dedo sobre a busca ou o sumário não vira mais a página atrás. Barra compacta em telas estreitas: até 480 px sai a palavra "Página", até 385 px sai também o valor do zoom (ambos continuam para leitor de tela). Fixture `livro-sumario.pdf`. |
 
 Spec técnico detalhado: `docs/superpowers/specs/2026-09-02-escrivaninha-design.md`.

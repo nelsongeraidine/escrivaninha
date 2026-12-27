@@ -6,6 +6,8 @@ interface Handlers {
   first: () => void;
   last: () => void;
   exitFullscreen: () => void;
+  /** Ausente quando o livro não tem sumário. */
+  toggleToc?: () => void;
 }
 
 export function useKeyboardNav(h: Handlers, enabled = true): void {
@@ -44,6 +46,11 @@ export function useKeyboardNav(h: Handlers, enabled = true): void {
         // Escape apenas sai da tela cheia; nunca navega.
         case 'Escape':
           h.exitFullscreen();
+          break;
+        // Com modificador a tecla é do navegador (Ctrl+S salva a página).
+        case 's':
+        case 'S':
+          if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) h.toggleToc?.();
           break;
       }
     };

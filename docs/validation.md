@@ -2,9 +2,9 @@
 
 Pré: `node scripts/make-fixtures.mjs`, `npm run dev`, Playwright MCP apontado em http://localhost:5173.
 
-Fixtures: o script grava em `fixtures/livro-{3,50,800,misto}.pdf` (uso humano). Para o Playwright MCP,
+Fixtures: o script grava em `fixtures/livro-{3,50,800,sumario,misto}.pdf` (uso humano). Para o Playwright MCP,
 que só aceita upload de caminhos dentro do projeto, as mesmas fixtures ficam também em
-`.playwright-mcp/livro-{3,50,800,misto}.pdf`. As duas pastas são ignoradas pelo Git.
+`.playwright-mcp/livro-{3,50,800,sumario,misto}.pdf`. As duas pastas são ignoradas pelo Git.
 
 Viewports: 1440x900 (spread), 1024x768 (spread), 390x844 (single).
 
@@ -27,3 +27,7 @@ Viewports: 1440x900 (spread), 1024x768 (spread), 390x844 (single).
 17. 390x844 a 200 %: arrasto no meio da página só rola; começando na borda, vira.
 18. Busca em `livro-800.pdf`: "pagina" (sem acento) informa 1600 resultados, lista 200 e a digitação não trava.
 19. Dois livros: ler A até a página N, abrir B, reabrir A: volta à página N e ao mesmo zoom.
+20. `livro-sumario.pdf`: `S` abre a folha com o item atual marcado; a seta de "O começo de tudo" abre dois subitens; "Destino quebrado" sem número e sem clique; `Esc`, `S`, ✕ e clique fora fecham sem virar a página.
+21. Salto pelo sumário e pela busca: "Voltar à página N" aparece, volta à origem do primeiro salto e some em 10 s (não some com o mouse em cima).
+22. `livro-50.pdf` (sem sumário): sem botão na barra e `S` não faz nada.
+23. 320, 360 e 390 px de largura com `livro-sumario.pdf`: barra inteira na tela, sem sobreposição; deslizar o dedo sobre a folha não vira a página.

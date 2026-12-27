@@ -75,7 +75,10 @@ export function PageIndicator({ page, pageCount, onGoTo, lastVisiblePage }: Prop
       {/* `aria-live="polite"` no texto visível: o leitor de tela anuncia a nova
           página ao virar sem roubar o foco. Fica dentro do botão para o
           `aria-label` continuar sendo o nome acessível do controle. */}
-      <span aria-live="polite">{isRange ? `Páginas ${page}-${rangeEnd} / ${pageCount}` : `Página ${page} / ${pageCount}`}</span>
+      <span aria-live="polite">
+        <span className="indicator__word">{isRange ? 'Páginas ' : 'Página '}</span>
+        {isRange ? `${page}-${rangeEnd} / ${pageCount}` : `${page} / ${pageCount}`}
+      </span>
     </button>
   );
 }

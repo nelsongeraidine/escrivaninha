@@ -158,8 +158,87 @@ button.indicator:hover { background: rgba(201, 164, 92, 0.12); }
   background: rgba(201, 164, 92, 0.35); color: inherit; border-radius: 2px; padding: 0 1px;
 }
 
+/* Sumário: folha solta do próprio livro, não um painel de vidro. A camada de
+   trás fica abaixo da barra (z-index 6) para os botões seguirem clicáveis. */
+.toc-backdrop { position: absolute; inset: 0; z-index: 5; }
+.toc {
+  position: absolute; top: 64px; left: 20px; bottom: 28px; z-index: 8;
+  width: min(400px, 88vw);
+  display: flex; flex-direction: column;
+  background: linear-gradient(90deg, var(--paper-200), var(--paper-100) 14%);
+  border: 1px solid var(--paper-edge-dark); border-radius: 3px;
+  box-shadow: var(--shadow-book);
+  color: var(--ink-900); font-family: var(--font-serif);
+  animation: toc-in var(--controls-fade) var(--ease-page);
+}
+.toc:focus { outline: none; }
+@keyframes toc-in { from { opacity: 0; transform: translateX(-14px); } }
+@media (prefers-reduced-motion: reduce) { .toc { animation: none; } }
+.toc :focus-visible { outline: 2px solid var(--bordeaux-600); outline-offset: -2px; }
+.toc__head {
+  position: relative; flex: none;
+  margin: 0 28px; padding: 24px 0 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink-900) 22%, transparent);
+}
+.toc__heading { margin: 0; text-align: center; font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--bordeaux-700); }
+.toc__close {
+  position: absolute; top: 16px; right: -16px;
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+  font-family: var(--font-ui); font-size: 13px; color: var(--ink-900);
+  transition: background var(--controls-fade);
+}
+.toc__close:hover, .toc__item:hover, .toc__arrow:hover { background: color-mix(in srgb, var(--bordeaux-700) 8%, transparent); }
+.toc__body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px 16px 24px 20px;
+  scrollbar-width: thin; scrollbar-color: var(--paper-edge-dark) transparent;
+}
+.toc__list { list-style: none; margin: 0; padding: 0; }
+.toc__list .toc__list { padding-left: 18px; }
+.toc__row { position: relative; display: flex; align-items: flex-start; }
+/* Seta na margem do item: títulos com e sem subitens ficam alinhados. */
+.toc__arrow {
+  position: absolute; left: -20px; top: 5px; z-index: 1;
+  display: grid; place-items: center; width: 24px; height: 28px; border-radius: 6px;
+  color: var(--bordeaux-600);
+}
+.toc__arrow svg { transition: transform var(--controls-fade); }
+.toc__arrow[aria-expanded='true'] svg { transform: rotate(90deg); }
+/* Fim da linha como base: título longo quebra e o pontilhado acompanha a última. */
+.toc__item {
+  flex: 1; min-width: 0;
+  display: flex; align-items: flex-end; gap: 6px;
+  padding: 6px 8px; border-left: 2px solid transparent; border-radius: 2px;
+  font: inherit; font-size: 17px; line-height: 1.3; text-align: left; color: inherit;
+}
+.toc__list[data-depth='0'] > li > .toc__row > .toc__item { font-size: 19px; font-weight: 600; }
+.toc__title { min-width: 0; overflow-wrap: anywhere; }
+.toc__dots {
+  flex: 1; min-width: 18px; margin-bottom: 0.32em;
+  border-bottom: 2px dotted color-mix(in srgb, var(--ink-900) 38%, transparent);
+}
+.toc__page { flex: none; font-variant-numeric: lining-nums tabular-nums; }
+.toc__item[aria-current] { border-left-color: var(--bordeaux-600); color: var(--bordeaux-700); font-weight: 600; }
+.toc__item--broken { display: block; font-style: italic; color: color-mix(in srgb, var(--ink-900) 72%, transparent); }
+
+/* Atalho de volta depois de um salto: logo acima da barra, na mesma linguagem. */
+.return-pill { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 6; }
+.return-pill button {
+  padding: 9px 18px; border-radius: 999px; white-space: nowrap;
+  font-size: 13px; color: var(--gold-200);
+  background: linear-gradient(180deg, var(--wood-800), var(--wood-950));
+  border: 1px solid color-mix(in srgb, var(--gold-500) 40%, transparent);
+  box-shadow: var(--shadow-glass);
+  transition: border-color var(--controls-fade);
+}
+.return-pill button:hover { border-color: var(--gold-500); }
+
 @media (max-width: 480px) {
   .search-panel { top: 56px; width: 92vw; }
+  .toc { top: 10px; left: 10px; right: 10px; bottom: 10px; width: auto; }
+  .toc__item { padding-block: 9px; }
+  .toc__arrow { top: 6px; width: 28px; height: 32px; left: -24px; }
+  .return-pill { bottom: 72px; }
 }
 
 @media (max-width: 480px) {
@@ -173,4 +252,16 @@ button.indicator:hover { background: rgba(201, 164, 92, 0.12); }
   .controls__sep { display: none; }
   .indicator { padding: 4px 6px; font-size: 12px; }
   .zoom__value { min-width: 2.9em; font-size: 12px; }
+}
+/* Tela estreita: com o botão do sumário a barra não cabe inteira. Saem da vista
+   (não do leitor de tela) a palavra "Página" e, nas menores, o valor do zoom. */
+@media (max-width: 480px) {
+  .indicator__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 385px) {
+  .zoom__value { position: absolute; width: 1px; min-width: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 345px) {
+  .controls { gap: 1px; padding-inline: 4px; }
+  .controls button { min-width: 28px; padding-inline: 4px; }
 }

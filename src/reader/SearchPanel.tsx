@@ -32,7 +32,7 @@ export function SearchPanel({ open, query, onQueryChange, results, total, indexi
   }
 
   return (
-    <div className="search-panel" role="dialog" aria-label="Buscar no livro">
+    <div className="search-panel" role="dialog" aria-label="Buscar no livro" data-no-swipe="">
       <div className="search-panel__bar">
         <label className="visually-hidden" htmlFor={inputId}>Buscar no livro</label>
         <input
